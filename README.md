@@ -1,21 +1,41 @@
 # Critical Review
 
-`critical-review` is an instruction-only Codex skill for testing whether a hypothesis, argument, design, or decision holds up under scrutiny. It delegates to native Codex subagents that receive role-specific briefs. The review can verify claims against evidence, develop competing explanations independently, and identify what would change the conclusion.
+`critical-review` is an instruction-only skill for testing whether a hypothesis, argument, design, or decision holds up under scrutiny. It uses native subagents with role-specific briefs. The review can verify claims against evidence, develop competing explanations independently, and identify what would change the conclusion.
 
 Use it when the strength of the reasoning matters to a decision. For example, you might review whether a study supports a causal claim, whether an architecture meets its operating constraints, whether a product experiment justifies rollout, or whether a business strategy depends on an untested assumption. The assessment can conclude that an argument is sound, needs qualification, or fails on a central point.
 
 ## Install and invoke
 
-Use a Codex client with native subagents. Clone this repository, then install the skill into your user-wide Codex skills directory:
+Clone this repository and run the install commands for your client from the repository root.
 
 ```sh
 git clone https://github.com/ilikedata/critical-review.git
 cd critical-review
+```
+
+### Codex
+
+Use a Codex client with native subagents. These commands install the skill for all your local Codex projects.
+
+```sh
 mkdir -p "$HOME/.agents/skills/critical-review"
 cp critical-review/SKILL.md "$HOME/.agents/skills/critical-review/SKILL.md"
 ```
 
-Type `$critical-review` in a Codex project and describe what to review. If the skill is missing from the picker, restart Codex. To update an existing installation, copy the latest `SKILL.md` to the same directory.
+In your Codex project, type `$critical-review Deep` followed by your review question. If the skill is missing from the picker, restart Codex.
+
+### Claude Code
+
+These commands install the skill for all your local Claude Code projects.
+
+```sh
+mkdir -p "$HOME/.claude/skills/critical-review"
+cp critical-review/SKILL.md "$HOME/.claude/skills/critical-review/SKILL.md"
+```
+
+In Claude Code, type `/critical-review Deep` followed by your review question. The workflow calls for the `Agent` tool with non-forked subagents so that each reviewer starts with a fresh context and receives only its brief. [Claude Code skills](https://code.claude.com/docs/en/skills) · [Claude Code subagents](https://code.claude.com/docs/en/sub-agents)
+
+To update either installation, copy the latest `SKILL.md` to the same directory.
 
 ## Choose a mode
 
@@ -29,9 +49,9 @@ Omit the mode to use **Deep**. Include `Quick` or `Research` in your prompt to s
 
 ## Prepare a review
 
-Give Codex the question you need answered, the proposed conclusion or decision, and the evidence behind it. Include the original reasoning when available. For empirical claims, point to original data, experimental results, or primary sources the reviewer can access. Specify practical constraints and what would count as success if those details affect the decision.
+Give the reviewer the question you need answered, the proposed conclusion or decision, and the evidence behind it. Include the original reasoning when available. For empirical claims, point to original data, experimental results, or primary sources the reviewer can access. Specify practical constraints and what would count as success if those details affect the decision.
 
-Use this template when the context is spread across several documents or datasets:
+Use this template when the context is spread across several documents or datasets. In Claude Code, start with `/critical-review Deep`. The same command substitution applies to the examples below.
 
 ```text
 $critical-review Deep
@@ -44,7 +64,7 @@ Constraints and decision criteria:
 Known gaps in the evidence:
 ```
 
-Label measured observations separately from your interpretation. If a single document mixes evidence with the proposed explanation, Codex can extract the relevant observations for the blinded theorist. For Research mode, state which claims matter most and identify any sources the reviewer cannot access.
+Label measured observations separately from your interpretation. If a single document mixes evidence with the proposed explanation, the coordinator can extract the relevant observations for the blinded theorist. For Research mode, state which claims matter most and identify any sources the reviewer cannot access.
 
 ## How the review works
 
@@ -97,3 +117,5 @@ Two other ways to frame a request:
 ## Validation
 
 The skill consists of [one instruction file](critical-review/SKILL.md) and passed Codex’s skill structure validator. A live Deep test used the caching example above and exercised all five roles, including a theorist brief that withheld the caching hypothesis. A separate Quick test verified that Codex launched a single isolated critic. These tests covered structure and delegation. They did not exercise Research mode’s external primary-source verification.
+
+The Claude Code instructions follow its documented skills and subagent interfaces. The review workflow has only been tested live in Codex.
